@@ -1,0 +1,6 @@
+bulko:
+  username: test-user
+  password: test-pass
+relay:
+  allowedNetworks: "10.42.0.0/16"
+  fromRewrite: scanner@example.com

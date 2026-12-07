@@ -1,0 +1,9 @@
+Bulko SMTP relay is running as {{ include "bulko-smtp-relay.fullname" . }}.
+
+Point your devices or apps at:
+  {{ include "bulko-smtp-relay.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.service.port }}   (plain SMTP, no authentication)
+
+Mail is forwarded to smtp.bulko.io:{{ .Values.bulko.port }} with your Bulko SMTP credentials.
+Only {{ .Values.relay.allowedNetworks }} may relay. Do not expose this Service to the internet.
+Bulko only accepts From addresses on domains verified in your account: https://bulko.io/en/sending-domains/
+Check delivery with: kubectl logs deploy/{{ include "bulko-smtp-relay.fullname" . }}

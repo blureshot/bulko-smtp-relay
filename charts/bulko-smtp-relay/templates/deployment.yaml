@@ -1,0 +1,115 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "bulko-smtp-relay.fullname" . }}
+  labels:
+    {{- include "bulko-smtp-relay.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  {{- if .Values.persistence.enabled }}
+  strategy:
+    type: Recreate
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "bulko-smtp-relay.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "bulko-smtp-relay.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: relay
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: BULKO_SMTP_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "bulko-smtp-relay.secretName" . }}
+                  key: {{ .Values.bulko.existingSecretUserKey }}
+            - name: BULKO_SMTP_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "bulko-smtp-relay.secretName" . }}
+                  key: {{ .Values.bulko.existingSecretPasswordKey }}
+            - name: BULKO_SMTP_PORT
+              value: {{ .Values.bulko.port | quote }}
+            - name: ALLOWED_NETWORKS
+              value: {{ required "relay.allowedNetworks is required: the pod and client networks allowed to relay, for example 10.42.0.0/16" .Values.relay.allowedNetworks | quote }}
+            - name: MESSAGE_SIZE_LIMIT
+              value: {{ .Values.relay.messageSizeLimit | quote }}
+            - name: LOCAL_TLS
+              value: {{ .Values.relay.localTls | quote }}
+            - name: LOCAL_TLS_LEGACY
+              value: {{ .Values.relay.localTlsLegacy | quote }}
+            {{- if .Values.relay.fromRewrite }}
+            - name: FROM_REWRITE
+              value: {{ .Values.relay.fromRewrite | quote }}
+            {{- end }}
+            {{- if .Values.relay.hostname }}
+            - name: RELAY_HOSTNAME
+              value: {{ .Values.relay.hostname | quote }}
+            {{- end }}
+          ports:
+            - name: smtp
+              containerPort: 25
+              protocol: TCP
+            {{- if .Values.relay.localTls }}
+            - name: submission
+              containerPort: 587
+              protocol: TCP
+            {{- end }}
+          startupProbe:
+            exec:
+              command: ["/usr/local/bin/healthcheck.sh"]
+            periodSeconds: 5
+            failureThreshold: 12
+          readinessProbe:
+            exec:
+              command: ["/usr/local/bin/healthcheck.sh"]
+            periodSeconds: 30
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["/usr/local/bin/healthcheck.sh"]
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: queue
+              mountPath: /var/spool/postfix
+      volumes:
+        - name: queue
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.existingClaim | default (include "bulko-smtp-relay.fullname" .) }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

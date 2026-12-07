@@ -30,6 +30,8 @@ docker run -d --name bulko-smtp-relay --restart unless-stopped \
 
 Or with Docker Compose and Docker secrets, see [docker-compose.yml](docker-compose.yml).
 
+The same image is on Docker Hub as [`bulkoio/smtp-relay`](https://hub.docker.com/r/bulkoio/smtp-relay) (`docker run ... bulkoio/smtp-relay:latest`).
+
 Images are published for `linux/amd64`, `linux/arm64` and `linux/arm/v7` (Raspberry Pi, Synology and similar).
 
 ### Printer / scanner settings
@@ -41,6 +43,21 @@ Images are published for `linux/amd64`, `linux/arm64` and `linux/arm/v7` (Raspbe
 | Encryption / SSL / TLS | none / off |
 | Authentication (SMTP AUTH) | off, no username or password |
 | Sender / "From" address | any address (set `FROM_REWRITE`, see below) |
+
+### Kubernetes (Helm)
+
+```bash
+helm repo add bulko https://blureshot.github.io/bulko-smtp-relay
+helm install relay bulko/bulko-smtp-relay \
+  --set bulko.username=YOUR_SMTP_USERNAME --set bulko.password=YOUR_SMTP_PASSWORD \
+  --set relay.allowedNetworks=10.42.0.0/16
+```
+
+The chart is documented in [charts/bulko-smtp-relay](charts/bulko-smtp-relay/README.md).
+
+### Unraid
+
+An Unraid Docker template is in [unraid/bulko-smtp-relay.xml](unraid/bulko-smtp-relay.xml) (also at <https://github.com/blureshot/unraid-bulko>).
 
 ## Configuration
 

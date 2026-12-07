@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>bulko-smtp-relay</Name>
+  <Repository>bulkoio/smtp-relay</Repository>
+  <Registry>https://hub.docker.com/r/bulkoio/smtp-relay</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/blureshot/bulko-smtp-relay/issues</Support>
+  <Project>https://github.com/blureshot/bulko-smtp-relay</Project>
+  <Overview>Local SMTP relay for printers, scanners, NAS boxes and legacy apps that can only send plain SMTP on port 25 (no TLS 1.2, no authentication). Point the device at your Unraid server; the container forwards every message to the Bulko SMTP relay (smtp.bulko.io) over TLS with your Bulko SMTP username and password. Useful after Microsoft 365 turns off SMTP AUTH Basic authentication. Requires a Bulko account (https://bulko.io/?utm_source=unraid&amp;utm_medium=registry&amp;utm_campaign=smtp_relay) and a sending domain verified there. Only the networks in ALLOWED_NETWORKS can relay, so it is never an open relay. Do not forward port 25 from your router to this container.</Overview>
+  <Category>Network:Other Tools:Utilities</Category>
+  <WebUI/>
+  <TemplateURL>https://raw.githubusercontent.com/blureshot/unraid-bulko/main/bulko-smtp-relay.xml</TemplateURL>
+  <Icon>https://bulko.io/static/images/bulko-logo.png</Icon>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires>A Bulko account with SMTP credentials and at least one verified sending domain: https://bulko.io/?utm_source=unraid&amp;utm_medium=registry&amp;utm_campaign=smtp_relay</Requires>
+  <Config Name="SMTP port (LAN)" Target="25" Default="25" Mode="tcp" Description="Port your printers and apps send to. Keep it on your LAN only." Type="Port" Display="always" Required="true" Mask="false">25</Config>
+  <Config Name="Bulko SMTP username" Target="BULKO_SMTP_USER" Default="" Mode="" Description="SMTP username from your Bulko account." Type="Variable" Display="always" Required="true" Mask="false"/>
+  <Config Name="Bulko SMTP password" Target="BULKO_SMTP_PASS" Default="" Mode="" Description="SMTP password from your Bulko account." Type="Variable" Display="always" Required="true" Mask="true"/>
+  <Config Name="Allowed networks" Target="ALLOWED_NETWORKS" Default="192.168.1.0/24" Mode="" Description="Comma separated IPs or CIDRs allowed to relay, for example 192.168.1.0/24. The container will not start with an empty value or a catch-all range." Type="Variable" Display="always" Required="true" Mask="false">192.168.1.0/24</Config>
+  <Config Name="From address rewrite" Target="FROM_REWRITE" Default="" Mode="" Description="Rewrite the sender of every message to this address, for example scanner@yourdomain.com. Must be on a domain verified in your Bulko account." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="Upstream port" Target="BULKO_SMTP_PORT" Default="587" Mode="" Description="587 (STARTTLS), 465 (implicit TLS) or 2525 (STARTTLS) to smtp.bulko.io." Type="Variable" Display="advanced" Required="false" Mask="false">587</Config>
+  <Config Name="Max message size (bytes)" Target="MESSAGE_SIZE_LIMIT" Default="26214400" Mode="" Description="Maximum message size in bytes." Type="Variable" Display="advanced" Required="false" Mask="false">26214400</Config>
+  <Config Name="Queue" Target="/var/spool/postfix" Default="/mnt/user/appdata/bulko-smtp-relay" Mode="rw" Description="Keeps queued mail across container updates." Type="Path" Display="advanced" Required="false" Mask="false">/mnt/user/appdata/bulko-smtp-relay</Config>
+</Container>
