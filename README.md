@@ -84,7 +84,7 @@ Upstream errors appear in `docker logs bulko-smtp-relay` as `status=bounced` or 
 | `535 Authentication failed` | Wrong `BULKO_SMTP_USER` / `BULKO_SMTP_PASS`. Copy them again from your Bulko account; watch for trailing spaces and newlines in secret files. |
 | `530 Authentication required` | The upstream did not get credentials, or the connection is not authenticated. Check both variables are set and that `BULKO_SMTP_PORT` is one of 587, 465, 2525. |
 | `550 5.7.1 From domain <domain> is not verified in your Bulko account. Verify it at https://bulko.io/en/sending-domains/` | The sender domain is not verified. Verify the domain, or set `FROM_REWRITE` to an address on a verified domain. |
-| `554 5.7.1 Message rejected by content filter` | Bulko's content filter refused the message. Check the text for spam-like content or prohibited material, and see the [acceptable use policy](https://bulko.io/?utm_source=github&utm_medium=docker&utm_campaign=smtp_relay). |
+| `554 5.7.1 Message rejected by content filter` | Bulko's content filter refused the message. Check the text for spam-like content or prohibited material, and see the [acceptable use policy](https://bulko.io/en/acceptable-use/?utm_source=github&utm_medium=docker&utm_campaign=smtp_relay). |
 | `550 5.1.1 Recipient suppressed` | The recipient is on your suppression list after an earlier bounce or complaint. Fix the address or remove it from suppression in your account. |
 
 Other checks:
