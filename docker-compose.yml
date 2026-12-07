@@ -1,0 +1,34 @@
+services:
+  smtp-relay:
+    image: ghcr.io/blureshot/bulko-smtp-relay:latest
+    container_name: bulko-smtp-relay
+    restart: unless-stopped
+    ports:
+      - "25:25"
+      # - "587:587"   # only with LOCAL_TLS=true
+    environment:
+      # Your LAN subnet(s), comma separated. Required. 0.0.0.0/0 is refused.
+      ALLOWED_NETWORKS: "192.168.1.0/24"
+      BULKO_SMTP_PORT: "587"            # 587 (default), 465 or 2525
+      # Bulko only accepts From addresses on domains verified in your account.
+      # Printers often send from "scanner@printer.local"; rewrite it:
+      FROM_REWRITE: "scanner@yourdomain.com"
+      # MESSAGE_SIZE_LIMIT: "26214400"  # bytes
+      # LOCAL_TLS: "true"               # STARTTLS on 587 and TLS on 465 for LAN clients, self-signed
+      # LOCAL_TLS_LEGACY: "false"       # true allows TLS 1.0/1.1 for very old devices
+      BULKO_SMTP_USER_FILE: /run/secrets/bulko_smtp_user
+      BULKO_SMTP_PASS_FILE: /run/secrets/bulko_smtp_pass
+    secrets:
+      - bulko_smtp_user
+      - bulko_smtp_pass
+    volumes:
+      - relay-queue:/var/spool/postfix
+
+secrets:
+  bulko_smtp_user:
+    file: ./secrets/bulko_smtp_user
+  bulko_smtp_pass:
+    file: ./secrets/bulko_smtp_pass
+
+volumes:
+  relay-queue:
